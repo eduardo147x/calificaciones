@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Calificaciones - Colegio 2026</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+        body{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;padding:20px}
+        .container{max-width:1800px;margin:0 auto;background:white;border-radius:15px;box-shadow:0 10px 40px rgba(0,0,0,.2);overflow:hidden}
+        header{background:linear-gradient(135deg,#2c3e50 0%,#1a2530 100%);color:white;padding:20px 30px;text-align:center}
+        h1{font-size:28px;margin-bottom:10px}
+        .subtitle{color:#95a5a6;font-size:16px}
+        .tabs-container{background:#f8f9fa;padding:15px;border-bottom:2px solid #e9ecef;overflow-x:auto;white-space:nowrap}
+        .tabs{display:inline-flex;gap:8px}
+        .tab-btn{padding:12px 20px;background:#e9ecef;border:none;border-radius:8px 8px 0 0;cursor:pointer;font-weight:600;color:#495057;transition:all .3s;min-width:150px;text-align:center}
+        .tab-btn:hover{background:#dee2e6}
+        .tab-btn.active{background:#667eea;color:white;box-shadow:0 4px 12px rgba(102,126,234,.3)}
+        .tab-btn.resumen{background:#28a745;color:white}
+        .tab-btn.resumen:hover{background:#218838}
+        .tab-content{display:none;padding:20px}
+        .tab-content.active{display:block}
+        .bimestre-selector{margin-bottom:20px;display:flex;align-items:center;gap:15px;padding:15px;background:#f8f9fa;border-radius:10px;border-left:4px solid #667eea}
+        .bimestre-selector select{padding:10px 15px;border:2px solid #ddd;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;background:white}
+        .bimestre-info{background:#e3f2fd;padding:10px 15px;border-radius:8px;font-size:14px;color:#1976d2}
+        table{width:100%;border-collapse:collapse;margin-top:15px;font-size:13px}
+        th,td{border:1px solid #ddd;padding:8px;text-align:center;vertical-align:middle}
+        th{background:linear-gradient(135deg,#3498db 0%,#2980b9 100%);color:white;font-weight:600;position:sticky;top:0;z-index:10}
+        tr:nth-child(even){background:#f8f9fa}
+        tr:hover{background:#e3f2fd}
+        .n-col{background:#2c3e50;color:white;font-weight:bold;width:50px}
+        .nombre-col{background:#34495e;color:white;font-weight:bold;min-width:200px;text-align:left;padding-left:15px}
+        .semana-header{background:#f1c40f;color:#2c3e50;font-weight:bold}
+        .total-semanal{background:#27ae60;color:white;font-weight:bold}
+        .evaluacion-header{background:#9b59b6;color:white;font-weight:bold}
+        .promedio-header{background:#e74c3c;color:white;font-weight:bold}
+        .condicion-header{background:#16a085;color:white;font-weight:bold}
+        input[type="number"]{width:100%;padding:6px;border:1px solid #ddd;border-radius:4px;text-align:center;font-size:12px;background:#f8f9fa;transition:all .2s}
+        input[type="number"]:focus{outline:none;border-color:#667eea;background:white;box-shadow:0 0 5px rgba(102,126,234,.3)}
+        input[type="number"]:hover{background:white}
+        input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+        .cal-rojo{color:#e74c3c!important;font-weight:bold}
+        .cal-naranja{color:#f39c12!important;font-weight:bold}
+        .cal-verde{color:#27ae60!important;font-weight:bold}
+        .empty-cell{background:#f2f2f2!important;color:#95a5a6!important}
+        .total-semanal.empty-cell,.promedio-cell.empty-cell,.condicion-cell.empty-cell{background:#bdc3c7!important}
+        .resumen-table{margin-top:20px}
+        .resumen-table th{background:linear-gradient(135deg,#28a745 0%,#218838 100%)}
+        .promedio-general{background:#ff9800!important;color:white!important;font-weight:bold;font-size:14px}
+        .condicion-final{font-weight:bold;font-size:14px}
+        .btn-container{margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+        .btn{padding:12px 25px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;transition:all .3s;display:inline-flex;align-items:center;gap:8px}
+        .btn-primary{background:#667eea;color:white}
+        .btn-primary:hover{background:#5568d3;transform:translateY(-2px);box-shadow:0 4px 12px rgba(102,126,234,.4)}
+        .btn-success{background:#28a745;color:white}
+        .btn-success:hover{background:#218838;transform:translateY(-2px);box-shadow:0 4px 12px rgba(40,167,69,.4)}
+        .btn-danger{background:#dc3545;color:white}
+        .btn-danger:hover{background:#c82333;transform:translateY(-2px);box-shadow:0 4px 12px rgba(220,53,69,.4)}
+        .btn-warning{background:#ffc107;color:#212529}
+        .btn-warning:hover{background:#e0a800;transform:translateY(-2px);box-shadow:0 4px 12px rgba(255,193,7,.4)}
+        .info-panel{background:#e3f2fd;border-left:4px solid #2196f3;padding:15px;margin:20px 0;border-radius:8px;font-size:14px;color:#1976d2}
+        .info-panel strong{color:#0d47a1}
+        .add-student-form{background:#f8f9fa;padding:20px;border-radius:10px;margin-bottom:20px;border:2px dashed #667eea}
+        .add-student-form h3{margin-bottom:15px;color:#2c3e50;font-size:18px}
+        .form-grid{display:grid;grid-template-columns:1fr 2fr 100px 80px auto;gap:10px;align-items:center}
+        .form-grid input{padding:8px;border:2px solid #ddd;border-radius:6px;font-size:14px}
+        .form-grid input:focus{outline:none;border-color:#667eea;box-shadow:0 0 5px rgba(102,126,234,.3)}
+        footer{text-align:center;padding:20px;color:white;background:#2c3e50;font-size:14px}
+        @media (max-width:1200px){.container{margin:10px}table{font-size:11px}.form-grid{grid-template-columns:1fr 1.5fr 80px 60px auto}}
+        @media (max-width:768px){.tabs{flex-direction:column}.tab-btn{width:100%;border-radius:8px!important;margin-bottom:5px}.form-grid{grid-template-columns:1fr}.form-grid input{width:100%}.bimestre-selector{flex-direction:column;align-items:stretch}.btn-container{flex-direction:column}.btn{width:100%;justify-content:center}}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 SISTEMA DE CALIFICACIONES - COLEGIO 2026</h1>
+            <p class="subtitle">Gestión de notas por bimestre y materia</p>
+        </header>
+
+        <div class="tabs-container">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="religion">RELIGIÓN_I</button>
+                <button class="tab-btn" data-tab="arte">ARTE_I</button>
+                <button class="tab-btn" data-tab="fisica">EDUCACIÓN FÍSICA_I</button>
+                <button class="tab-btn" data-tab="ingles">INGLÉS_I</button>
+                <button class="tab-btn" data-tab="computacion">COMPUTACIÓN_I</button>
+                <button class="tab-btn" data-tab="merito">ORDEN DE MÉRITO</button>
+                <button class="tab-btn" data-tab="libreta">LIBRETA PRIMARIA</button>
+                <button class="tab-btn" data-tab="matematicas">MATEMÁTICAS_I</button>
+                <button class="tab-btn" data-tab="comunicacion">COMUNICACIÓN INTEGRAL</button>
+                <button class="tab-btn" data-tab="ciencia">CIENCIA Y TECNOLOGÍA</button>
+                <button class="tab-btn" data-tab="social">EDUCACIÓN SOCIAL</button>
+                <button class="tab-btn" data-tab="valores">VALORES</button>
+                <button class="tab-btn resumen" data-tab="resumen">📊 RESUMEN MAESTRO</button>
+            </div>
+        </div>
+
+        <div class="bimestre-selector">
+            <label for="bimestre-select"><strong>Bimestre:</strong></label>
+            <select id="bimestre-select">
+                <option value="1">1er Bimestre (10/03 - 08/05)</option>
+                <option value="2">2do Bimestre (19/05 - 17/07)</option>
+                <option value="3">3er Bimestre (04/08 - 02/10)</option>
+                <option value="4">4to Bimestre (13/10 - 17/12)</option>
+            </select>
+            <div class="bimestre-info" id="bimestre-info">
+                📅 1er Bimestre: Inicio 10/03/2026 - Fin 08/05/2026 | Descanso: 11/05 al 18/05
+            </div>
+        </div>
+
+        <!-- RELIGIÓN_I -->
+        <div id="religion" class="tab-content active">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-religion" placeholder="Nombre completo" />
+                    <input type="text" id="grado-religion" placeholder="Grado" />
+                    <input type="text" id="seccion-religion" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('religion')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-religion">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ARTE_I -->
+        <div id="arte" class="tab-content">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-arte" placeholder="Nombre completo" />
+                    <input type="text" id="grado-arte" placeholder="Grado" />
+                    <input type="text" id="seccion-arte" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('arte')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-arte">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- EDUCACIÓN FÍSICA_I -->
+        <div id="fisica" class="tab-content">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-fisica" placeholder="Nombre completo" />
+                    <input type="text" id="grado-fisica" placeholder="Grado" />
+                    <input type="text" id="seccion-fisica" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('fisica')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-fisica">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- INGLÉS_I -->
+        <div id="ingles" class="tab-content">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-ingles" placeholder="Nombre completo" />
+                    <input type="text" id="grado-ingles" placeholder="Grado" />
+                    <input type="text" id="seccion-ingles" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('ingles')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-ingles">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COMPUTACIÓN_I -->
+        <div id="computacion" class="tab-content">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-computacion" placeholder="Nombre completo" />
+                    <input type="text" id="grado-computacion" placeholder="Grado" />
+                    <input type="text" id="seccion-computacion" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('computacion')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-computacion">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ORDEN DE MÉRITO -->
+        <div id="merito" class="tab-content">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-merito" placeholder="Nombre completo" />
+                    <input type="text" id="grado-merito" placeholder="Grado" />
+                    <input type="text" id="seccion-merito" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('merito')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-merito">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- LIBRETA PRIMARIA -->
+        <div id="libreta" class="tab-content">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-libreta" placeholder="Nombre completo" />
+                    <input type="text" id="grado-libreta" placeholder="Grado" />
+                    <input type="text" id="seccion-libreta" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('libreta')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-libreta">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- MATEMÁTICAS_I -->
+        <div id="matematicas" class="tab-content">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-matematicas" placeholder="Nombre completo" />
+                    <input type="text" id="grado-matematicas" placeholder="Grado" />
+                    <input type="text" id="seccion-matematicas" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('matematicas')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-matematicas">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COMUNICACIÓN INTEGRAL -->
+        <div id="comunicacion" class="tab-content">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-comunicacion" placeholder="Nombre completo" />
+                    <input type="text" id="grado-comunicacion" placeholder="Grado" />
+                    <input type="text" id="seccion-comunicacion" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('comunicacion')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-comunicacion">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CIENCIA Y TECNOLOGÍA -->
+        <div id="ciencia" class="tab-content">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-ciencia" placeholder="Nombre completo" />
+                    <input type="text" id="grado-ciencia" placeholder="Grado" />
+                    <input type="text" id="seccion-ciencia" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('ciencia')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-ciencia">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- EDUCACIÓN SOCIAL -->
+        <div id="social" class="tab-content">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-social" placeholder="Nombre completo" />
+                    <input type="text" id="grado-social" placeholder="Grado" />
+                    <input type="text" id="seccion-social" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('social')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-social">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- VALORES -->
+        <div id="valores" class="tab-content">
+            <div class="add-student-form">
+                <h3>➕ Agregar Nuevo Estudiante</h3>
+                <div class="form-grid">
+                    <input type="text" id="nombre-valores" placeholder="Nombre completo" />
+                    <input type="text" id="grado-valores" placeholder="Grado" />
+                    <input type="text" id="seccion-valores" placeholder="Sección" />
+                    <button class="btn btn-primary" onclick="agregarEstudiante('valores')">
+                        <span>+</span> Agregar
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table id="tabla-valores">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="n-col">Nº</th>
+                            <th rowspan="2" class="nombre-col">Nombre Completo</th>
+                            <th colspan="8" class="semana-header">Semana I</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal I</th>
+                            <th colspan="8" class="semana-header">Semana II</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal II</th>
+                            <th colspan="8" class="semana-header">Semana III</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal III</th>
+                            <th colspan="8" class="semana-header">Semana IV</th>
+                            <th rowspan="2" class="total-semanal">Total Semanal IV</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Oral</th>
+                            <th rowspan="2" class="evaluacion-header">Evaluación Escrita</th>
+                            <th rowspan="2" class="promedio-header">Promedio del Mes</th>
+                            <th rowspan="2" class="condicion-header">Condición</th>
+                        </tr>
+                        <tr>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                            <th>Participaciones</th><th>Presentaciones</th><th>Revisión Cuadernos</th><th>Revisión Libros</th><th>Indicador 1</th><th>Indicador 2</th><th>Indicador 3</th><th>Indicador 4</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RESUMEN MAESTRO -->
+        <div id="resumen" class="tab-content">
+            <div class="info-panel">
+                <strong>📊 Resumen General:</strong> Promedios de todas las materias por estudiante. 
+                <strong>Condición:</strong> ≥14 = APROBADO | <14 = REPROBADO
+            </div>
+            <div style="overflow-x:auto">
+                <table class="resumen-table">
+                    <thead>
+                        <tr>
+                            <th class="n-col">Nº</th>
+                            <th class="nombre-col">Nombre Completo</th>
+                            <th>RELIGIÓN_I</th>
+                            <th>ARTE_I</th>
+                            <th>ED. FÍSICA_I</th>
+                            <th>INGLÉS_I</th>
+                            <th>COMPUTACIÓN_I</th>
+                            <th>ORDEN MÉRITO</th>
+                            <th>LIBRETA</th>
+                            <th>MATEMÁTICAS_I</th>
+                            <th>COMUNICACIÓN</th>
+                            <th>CIENCIA Y TEC.</th>
+                            <th>ED. SOCIAL</th>
+                            <th>VALORES</th>
+                            <th class="promedio-header">Promedio General</th>
+                            <th class="condicion-header">Condición Final</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resumen-body">
+                        <tr><td colspan="16" style="text-align:center;padding:20px;color:#95a5a6">No hay estudiantes registrados</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn btn-success" onclick="guardarDatos()">💾 Guardar Datos</button>
+            <button class="btn btn-warning" onclick="limpiarDatos()">🗑️ Limpiar Todo</button>
+            <button class="btn btn-primary" onclick="exportarExcel()">📥 Exportar a Excel</button>
+            <button class="btn btn-danger" onclick="resetearSistema()">⚠️ Resetear Sistema</button>
+        </div>
+
+        <footer>
+            <p>Sistema de Calificaciones - Año Escolar 2026 | Desarrollado con ❤️ para la educación</p>
+        </footer>
+    </div>
+
+    <script>
+        const CALENDARIO={1:{inicio:"10/03",fin:"08/05",descanso:"11/05 al 18/05"},2:{inicio:"19/05",fin:"17/07",descanso:"20/07 al 03/08"},3:{inicio:"04/08",fin:"02/10",descanso:"05/10 al 12/10"},4:{inicio:"13/10",fin:"17/12",descanso:"Clausura: 21/12"}};
+        const MATERIAS=["religion","arte","fisica","ingles","computacion","merito","libreta","matematicas","comunicacion","ciencia","social","valores"];
+        let datos={religion:{estudiantes:[]},arte:{estudiantes:[]},fisica:{estudiantes:[]},ingles:{estudiantes:[]},computacion:{estudiantes:[]},merito:{estudiantes:[]},libreta:{estudiantes:[]},matematicas:{estudiantes:[]},comunicacion:{estudiantes:[]},ciencia:{estudiantes:[]},social:{estudiantes:[]},valores:{estudiantes:[]}};
+        let bimestreActual=localStorage.getItem("bimestreActual")||"1";
+
+        document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll(".tab-btn").forEach(btn=>{btn.addEventListener("click",()=>{const tabId=btn.getAttribute("data-tab");cambiarTab(tabId)})});document.getElementById("bimestre-select").addEventListener("change",e=>{const bimestre=e.target.value;actualizarInfoBimestre(bimestre);localStorage.setItem("bimestreActual",bimestre)});cargarDatos();MATERIAS.forEach(materia=>{if(!datos[materia])datos[materia]={estudiantes:[]};renderizarTabla(materia)});renderizarResumen()});
+
+        function cambiarTab(tabId){document.querySelectorAll(".tab-content").forEach(tab=>tab.classList.remove("active"));document.querySelectorAll(".tab-btn").forEach(btn=>btn.classList.remove("active"));document.getElementById(tabId).classList.add("active");document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add("active");if(tabId==="resumen")renderizarResumen()}
+
+        function actualizarInfoBimestre(bimestre){bimestreActual=bimestre;const info=CALENDARIO[bimestre];document.getElementById("bimestre-info").textContent=`📅 ${bimestre}er Bimestre: Inicio ${info.inicio}/2026 - Fin ${info.fin}/2026 | Descanso: ${info.descanso}`}
+
+        function agregarEstudiante(materia){const nombreInput=document.getElementById(`nombre-${materia}`),gradoInput=document.getElementById(`grado-${materia}`),seccionInput=document.getElementById(`seccion-${materia}`),nombre=nombreInput.value.trim(),grado=gradoInput.value.trim(),seccion=seccionInput.value.trim();if(!nombre){alert("Por favor ingresa el nombre del estudiante");return}if(existeEstudiante(materia,nombre)){alert("⚠️ Este estudiante ya existe");return}const estudiante={id:Date.now(),nombre,nombre,grado:grado||"",seccion:seccion||"",calificaciones:Array(34).fill("")};MATERIAS.forEach(m=>{if(!existeEstudiante(m,nombre)){datos[m].estudiantes.push({id:estudiante.id,nombre,grado:grado||"",seccion:seccion||"",calificaciones:Array(34).fill("")})}});nombreInput.value="";gradoInput.value="";seccionInput.value="";MATERIAS.forEach(m=>renderizarTabla(m));renderizarResumen();alert(`✅ Estudiante "${nombre}" agregado correctamente`)}
+
+        function existeEstudiante(materia,nombre){return datos[materia].estudiantes.some(e=>e.nombre===nombre)}
+
+        function renderizarTabla(materia){const tbody=document.querySelector(`#tabla-${materia} tbody`);tbody.innerHTML="";datos[materia].estudiantes.forEach((estudiante,index)=>{const tr=document.createElement("tr");tr.innerHTML=`<td class="n-col">${index+1}</td><td class="nombre-col" style="text-align:left;padding-left:15px;">${estudiante.nombre}${estudiante.grado?`<br><small style="color:#7f8c8d">${estudiante.grado}° ${estudiante.seccion}</small>`:""}</td>`;for(let i=0;i<32;i++){const valor=estudiante.calificaciones[i]||"",isEmpty=valor==="",claseVacia=isEmpty?"empty-cell":"",claseColor=!isEmpty?getColorClase(valor):"";tr.innerHTML+=`<td><input type="number" min="5" max="20" step="0.01" data-materia="${materia}" data-estudiante-id="${estudiante.id}" data-index="${i}" class="${claseVacia} ${claseColor}" value="${valor}" onchange="actualizarCalificacion(this)" ${isEmpty?'placeholder="-"':""}></td>`}const totalSemanal1=calcularTotalSemanal(estudiante.calificaciones,0);tr.innerHTML+=`<td class="total-semanal ${totalSemanal1===""?"empty-cell":""}">${totalSemanal1!==""?totalSemanal1:"-"}<\/td>`;const totalSemanal2=calcularTotalSemanal(estudiante.calificaciones,8);tr.innerHTML+=`<td class="total-semanal ${totalSemanal2===""?"empty-cell":""}">${totalSemanal2!==""?totalSemanal2:"-"}<\/td>`;const totalSemanal3=calcularTotalSemanal(estudiante.calificaciones,16);tr.innerHTML+=`<td class="total-semanal ${totalSemanal3===""?"empty-cell":""}">${totalSemanal3!==""?totalSemanal3:"-"}<\/td>`;const totalSemanal4=calcularTotalSemanal(estudiante.calificaciones,24);tr.innerHTML+=`<td class="total-semanal ${totalSemanal4===""?"empty-cell":""}">${totalSemanal4!==""?totalSemanal4:"-"}<\/td>`;const evalOral=estudiante.calificaciones[32]||"",claseOral=evalOral===""?"empty-cell":getColorClase(evalOral);tr.innerHTML+=`<td><input type="number" min="5" max="20" step="0.01" data-materia="${materia}" data-estudiante-id="${estudiante.id}" data-index="32" class="${claseOral}" value="${evalOral}" onchange="actualizarCalificacion(this)" ${evalOral===""?'placeholder="-"':""}><\/td>`;const evalEscrita=estudiante.calificaciones[33]||"",claseEscrita=evalEscrita===""?"empty-cell":getColorClase(evalEscrita);tr.innerHTML+=`<td><input type="number" min="5" max="20" step="0.01" data-materia="${materia}" data-estudiante-id="${estudiante.id}" data-index="33" class="${claseEscrita}" value="${evalEscrita}" onchange="actualizarCalificacion(this)" ${evalEscrita===""?'placeholder="-"':""}><\/td>`;const promedio=calcularPromedioMes(estudiante.calificaciones),clasePromedio=promedio===""?"empty-cell":getColorClase(promedio);tr.innerHTML+=`<td class="promedio-cell ${clasePromedio}">${promedio!==""?promedio:"-"}<\/td>`;const condicion=promedio!==""?parseFloat(promedio)>=14?"APROBADO":"REPROBADO":"-",claseCondicion=promedio===""?"empty-cell":parseFloat(promedio)>=14?"cal-verde":"cal-rojo";tr.innerHTML+=`<td class="condicion-cell ${claseCondicion}">${condicion}<\/td>`;tbody.appendChild(tr)})}
+
+        function calcularTotalSemanal(calificaciones,inicio){let suma=0,count=0;for(let i=inicio;i<inicio+8;i++){const val=calificaciones[i];if(val!==""&&val!==null){suma+=parseFloat(val);count++}}return count>0?(suma/count).toFixed(2):""}
+
+        function calcularPromedioMes(calificaciones){const sem1=calcularTotalSemanal(calificaciones,0),sem2=calcularTotalSemanal(calificaciones,8),sem3=calcularTotalSemanal(calificaciones,16),sem4=calcularTotalSemanal(calificaciones,24),oral=calificaciones[32]||"",escrita=calificaciones[33]||"";if(sem1===""||sem2===""||sem3===""||sem4===""||oral===""||escrita==="")return"";const promedioSemanas=(parseFloat(sem1)+parseFloat(sem2)+parseFloat(sem3)+parseFloat(sem4))/4;return((promedioSemanas*.5)+(parseFloat(oral)*.25)+(parseFloat(escrita)*.25)).toFixed(2)}
+
+        function getColorClase(valor){if(valor===""||valor===null)return"";const num=parseFloat(valor);if(num<=10)return"cal-rojo";if(num>=11&&num<=14)return"cal-naranja";return"cal-verde"}
+
+        function actualizarCalificacion(input){const materia=input.getAttribute("data-materia"),estudianteId=input.getAttribute("data-estudiante-id"),index=parseInt(input.getAttribute("data-index")),valor=input.value.trim(),estudiante=datos[materia].estudiantes.find(e=>e.id==estudianteId);if(estudiante){estudiante.calificaciones[index]=valor!==""?valor:"";input.className=valor===""?"empty-cell":getColorClase(valor);renderizarTabla(materia);renderizarResumen()}}
+
+        function renderizarResumen(){const tbody=document.getElementById("resumen-body");tbody.innerHTML="";if(datos.rel
+
+igion.estudiantes.length===0){tbody.innerHTML='<tr><td colspan="16" style="text-align:center;padding:20px;color:#95a5a6">No hay estudiantes registrados</td></tr>';return}const estudiantesUnicos=datos.rel
+
+igion.estudiantes.map(e=>e.nombre);estudiantesUnicos.forEach((nombre,index)=>{const tr=document.createElement("tr");tr.innerHTML=`<td class="n-col">${index+1}</td><td class="nombre-col" style="text-align:left;padding-left:15px">${nombre}</td>`;let promedios=[];MATERIAS.forEach(materia=>{const estudiante=datos[materia].estudiantes.find(e=>e.nombre===nombre);if(estudiante){const promedio=calcularPromedioMes(estudiante.calificaciones);promedios.push(promedio!==""?parseFloat(promedio):null);const clase=promedio===""?"empty-cell":getColorClase(promedio);tr.innerHTML+=`<td class="${clase}">${promedio!==""?promedio:"-"}</td>`}else{promedios.push(null);tr.innerHTML+='<td class="empty-cell">-</td>'}});const promediosValidos=promedios.filter(p=>p!==null),promedioGeneral=promediosValidos.length>0?(promediosValidos.reduce((a,b)=>a+b,0)/promediosValidos.length).toFixed(2):"",claseGeneral=promedioGeneral===""?"empty-cell":getColorClase(promedioGeneral);tr.innerHTML+=`<td class="promedio-general ${claseGeneral}">${promedioGeneral!==""?promedioGeneral:"-"}</td>`;const condicionFinal=promedioGeneral!==""?parseFloat(promedioGeneral)>=14?"APROBADO":"REPROBADO":"-",claseCondicion=promedioGeneral===""?"empty-cell":parseFloat(promedioGeneral)>=14?"cal-verde":"cal-rojo";tr.innerHTML+=`<td class="condicion-final ${claseCondicion}">${condicionFinal}</td>`;tbody.appendChild(tr)})}
+
+        function guardarDatos(){localStorage.setItem("calificaciones2026",JSON.stringify(datos));localStorage.setItem("bimestreActual",bimestreActual);alert("✅ Datos guardados correctamente")}
+
+        function cargarDatos(){const saved=localStorage.getItem("calificaciones2026"),bimestre=localStorage.getItem("bimestreActual");if(saved)datos=JSON.parse(saved);if(bimestre){bimestreActual=bimestre;document.getElementById("bimestre-select").value=bimestre;actualizarInfoBimestre(bimestre)}}
+
+        function limpiarDatos(){if(confirm("⚠️ ¿Estás seguro de eliminar todas las calificaciones? Esta acción no se puede deshacer.")){MATERIAS.forEach(materia=>{datos[materia].estudiantes.forEach(est=>{est.calificaciones=Array(34).fill("")})});MATERIAS.forEach(m=>renderizarTabla(m));renderizarResumen();alert("🗑️ Calificaciones limpiadas correctamente")}}
+
+        function resetearSistema(){if(confirm("⚠️ ¿Estás seguro de resetear TODO el sistema? Se perderán todos los datos.")){localStorage.removeItem("calificaciones2026");localStorage.removeItem("bimestreActual");datos={};MATERIAS.forEach(m=>{datos[m]={estudiantes:[]}});MATERIAS.forEach(m=>renderizarTabla(m));renderizarResumen();alert("🔄 Sistema reseteado correctamente")}}
+
+        function exportarExcel(){alert("📥 Función de exportar a Excel:\n\nPara exportar los datos:\n1. Haz clic derecho en la tabla\n2. Selecciona 'Imprimir'\n3. Cambia destino a 'Guardar como PDF'\n\nO copia los datos manualmente a Excel.")}
+    </script>
+</body>
+</html>
